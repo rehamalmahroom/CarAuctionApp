@@ -1,0 +1,161 @@
+﻿@model List<BuyerAuctionTracking>
+
+@{
+    ViewData["Title"] = "My Auctions";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container my-4">
+
+    <h2 class="mb-4">My Auctions</h2>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            You have not participated in any auctions yet.
+        </div>
+    }
+    else
+    {
+        <!-- ================= Desktop View ================= -->
+        <div class="d-none d-md-block">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Item</th>
+                            <th>Your Bid</th>
+                            <th>Highest Bid</th>
+                            <th>Status</th>
+                            <th>Ends At</th>
+                            <th>Result</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@item.ItemTitle</td>
+
+                                <td>@item.YourLastBid.ToString("C")</td>
+                                <td>@item.HighestBid.ToString("C")</td>
+
+                                <td>
+                                    <span class="badge @(item.Status == "Active" ? "bg-success" : "bg-secondary")">
+                                        @item.Status
+                                    </span>
+                                </td>
+
+                                <td>@item.EndDate.ToString("dd/MM/yyyy HH:mm")</td>
+
+                                <td>
+                                    @if (item.Status == "Active")
+                                    {
+                                        <span class="badge @(item.IsLeading ? "bg-success" : "bg-danger")">
+                                            @(item.IsLeading ? "You Lead" : "Outbid")
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge @(item.IsLeading ? "bg-success" : "bg-secondary")">
+                                            @(item.IsLeading ? "Won" : "Lost")
+                                        </span>
+                                    }
+                                </td>
+
+                                <td>
+                                    @if (item.Status == "Active")
+                                    {
+                                        <a asp-controller="Biddings"
+                                           asp-action="CheckLoginAndRedirect"
+                                           asp-route-id="@item.ItemId"
+                                           class="btn btn-outline-primary btn-sm">
+                                            <i class="fa fa-hand-pointer"></i> Place Bid
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <a asp-controller="Items"
+                                           asp-action="Details"
+                                           asp-route-id="@item.ItemId"
+                                           class="btn btn-outline-secondary btn-sm">
+                                            <i class="fa fa-eye"></i> Details
+                                        </a>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ================= Mobile View ================= -->
+        <div class="d-md-none">
+            @foreach (var item in Model)
+            {
+                <div class="card mb-3 shadow-sm">
+                    <div class="card-body">
+
+                        <h5 class="card-title">@item.ItemTitle</h5>
+
+                        <p class="mb-1">
+                            <strong>Status:</strong>
+                            <span class="badge @(item.Status == "Active" ? "bg-success" : "bg-secondary")">
+                                @item.Status
+                            </span>
+                        </p>
+
+                        <p class="mb-1">
+                            <strong>Your Bid:</strong> @item.YourLastBid.ToString("C")
+                        </p>
+
+                        <p class="mb-1">
+                            <strong>Highest Bid:</strong> @item.HighestBid.ToString("C")
+                        </p>
+
+                        <p class="mb-2">
+                            <strong>Ends:</strong> @item.EndDate.ToString("dd/MM/yyyy HH:mm")
+                        </p>
+
+                        <p>
+                            <strong>Result:</strong>
+                            @if (item.Status == "Active")
+                            {
+                                <span class="badge @(item.IsLeading ? "bg-success" : "bg-danger")">
+                                    @(item.IsLeading ? "You Lead" : "Outbid")
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge @(item.IsLeading ? "bg-success" : "bg-secondary")">
+                                    @(item.IsLeading ? "Won" : "Lost")
+                                </span>
+                            }
+                        </p>
+
+                        @if (item.Status == "Active")
+                        {
+                            <a asp-controller="Biddings"
+                               asp-action="CheckLoginAndRedirect"
+                               asp-route-id="@item.ItemId"
+                               class="btn btn-primary w-100">
+                                Place Bid
+                            </a>
+                        }
+                        else
+                        {
+                            <a asp-controller="Items"
+                               asp-action="Details"
+                               asp-route-id="@item.ItemId"
+                               class="btn btn-outline-secondary w-100">
+                                View Details
+                            </a>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

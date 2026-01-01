@@ -1,0 +1,355 @@
+﻿@using CarAuctionApp
+@using CarAuctionApp.Models
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<ApplicationUser> SignInManager
+
+<!doctype html>
+<html lang="en">
+
+<head>
+    <title>CarAuction &mdash; Free Website Template by Colorlib</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700;900&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="~/fonts/icomoon/style.css">
+
+    <link rel="stylesheet" href="~/css/bootstrap.min.css">
+    <link rel="stylesheet" href="~/css/bootstrap-datepicker.css">
+    <link rel="stylesheet" href="~/css/jquery.fancybox.min.css">
+    <link rel="stylesheet" href="~/css/owl.carousel.min.css">
+    <link rel="stylesheet" href="~/css/owl.theme.default.min.css">
+    <link rel="stylesheet" href="~/fonts/flaticon/font/flaticon.css">
+    <link rel="stylesheet" href="~/css/aos.css">
+
+    <!-- MAIN CSS -->
+    <link rel="stylesheet" href="~/css/style.css">
+
+</head>
+
+<body>
+
+
+    <div class="site-wrap" id="home-section">
+
+        <div class="site-mobile-menu site-navbar-target">
+            <div class="site-mobile-menu-header">
+                <div class="site-mobile-menu-close mt-3">
+                    <span class="icon-close2 js-menu-toggle"></span>
+                </div>
+            </div>
+            <div class="site-mobile-menu-body"></div>
+        </div>
+
+
+
+        <header class="site-navbar site-navbar-target" role="banner">
+
+            <div class="container">
+                <div class="row align-items-center position-relative">
+
+                    <div class="col-3">
+                        <div class="site-logo">
+@*                             <a href="index.html"><strong>Mazadak</strong></a>
+ *@                            <a href="index.html"><strong>AutoBid</strong></a>
+                        </div>
+                    </div>
+
+                    <div class="col-9  text-right">
+
+                        <span class="d-inline-block d-lg-none"><a href="#" class=" site-menu-toggle js-menu-toggle py-5 "><span class="icon-menu h3 text-black"></span></a></span>
+
+                       @*  <nav class="site-navigation text-right ml-auto d-none d-lg-block" role="navigation">
+                            <ul class="site-menu main-menu js-clone-nav ml-auto ">
+                                <partial name="_LoginPartial" />
+                                <li class="nav-item">
+                                 <a class="nav-link" href="/Account/Login">Login</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" href="/Account/Register">Register</a>
+                                </li>
+                                <li class="active"><a href="index.html" class="nav-link">Home</a></li>
+                                <li><a href="listing.html" class="nav-link">Listing</a></li>
+                                <li><a href="testimonials.html" class="nav-link">Testimonials</a></li>
+                                <li><a href="blog.html" class="nav-link">Blog</a></li>
+                                <li><a href="about.html" class="nav-link">About</a></li>
+                                <li><a href="contact.html" class="nav-link">Contact</a></li>
+                            </ul>
+                           
+                        </nav> *@
+
+                        <div class="text-right pr-4 pt-2">
+                            <partial name="_LoginPartial" />
+                        </div>
+
+                        <!-- Main Menu -->
+                        <nav class="site-navigation text-right ml-auto d-none d-lg-block" role="navigation">
+                            @* <ul class="site-menu main-menu js-clone-nav ml-auto">
+                                <li class="active"><a asp-controller="Main" asp-action="HomePage" class="nav-link">Home</a></li>
+                                <li><a asp-controller="About" asp-action="AboutPage" class="nav-link">About Us</a></li>
+                                <li><a asp-controller="Sellers" asp-action="Index" class="nav-link">Seller</a></li>
+                                <li><a asp-controller="Buyers" asp-action="Index" class="nav-link">Buyer</a></li>
+                                <li><a asp-controller="Items" asp-action="Index" class="nav-link">Items</a></li>
+                                <li><a asp-controller="Biddings" asp-action="Index" class="nav-link">Bidding</a></li>
+                                <li><a asp-controller="Main" asp-action="AddMessage" class="nav-link">Contact Us</a></li>
+                            </ul> *@
+                            <ul class="site-menu main-menu js-clone-nav ml-auto">
+
+                                <li><a asp-controller="Main" asp-action="HomePage" class="nav-link">Home</a></li>
+                                <li><a class="nav-link" asp-controller="Main" asp-action="AboutUs">About Us</a></li>
+
+                                @if (User.Identity.IsAuthenticated)
+                                {
+                                    
+
+                                    @* Admin *@
+                                    if (User.IsInRole("Admin"))
+                                    {
+                                        <li><a asp-controller="Sellers" asp-action="Index" class="nav-link">Sellers</a></li>
+                                        <li><a asp-controller="Buyers" asp-action="Index" class="nav-link">Buyers</a></li>
+                                        <li><a asp-controller="Items" asp-action="Index" class="nav-link">Items</a></li>
+                                        @*<li><a asp-controller="Biddings" asp-action="Index" class="nav-link">Bidding</a></li> *@
+                                        <li><a asp-controller="Main" asp-action="AdminMesseges" class="nav-link">All Messages</a></li>
+
+                                    }
+
+                                    @* Seller *@
+                                    else if (User.IsInRole("Seller"))
+                                    {
+                                        <li><a asp-controller="Sellers" asp-action="Index" class="nav-link">Sellers</a></li>
+                                        <li><a asp-controller="Items" asp-action="Index" class="nav-link">My Items</a></li>
+                                        <li><a asp-controller="SellerItems" asp-action="SellerItemsDashboard" class="nav-link">Item Dashboard</a></li>
+
+                                    }
+
+                                    @* Buyer *@
+                                    else if (User.IsInRole("Buyer"))
+                                    {
+                                        <li><a asp-controller="Buyers" asp-action="Index" class="nav-link">Buyers</a></li>
+                                        <li><a asp-controller="Biddings" asp-action="Index" class="nav-link">Active Bids</a></li>
+                                        <li class="nav-item"><a asp-controller="Buyers" asp-action="MyAuctions" class="nav-link"> My Auction</a></li>
+                                        <li class="nav-item"><a asp-controller="Buyers"asp-action="BuyerWinningBids"class="nav-link"> My Winning Bids</a></li>
+                                    }
+                                }
+
+                                <li><a asp-controller="Main" asp-action="AddMessage" class="nav-link">Contact Us</a></li>
+
+                            </ul>
+
+                        </nav>
+                    </div>
+
+
+                </div>
+            </div>
+
+        </header>
+
+       
+        <div class="hero" style="background-image: url('/images/hero_1_a.jpg');">
+
+
+            <div class="container">
+                <div class="row align-items-center justify-content-center">
+                    <div class="col-lg-10">
+
+                        <div class="row mb-5">
+                            <div class="col-lg-7 intro">
+                                <br />
+                                <br />
+                                <h1><strong>Winning your next deal</strong> is now at your fingertips.</h1>
+                            </div>
+                        </div>
+
+                       @*  <form class="trip-form">
+
+                            <div class="row align-items-center">
+
+                                <div class="mb-3 mb-md-0 col-md-3">
+                                    <select name="" id="" class="custom-select form-control">
+                                        <option value="">Select Type</option>
+                                        <option value="">Ferrari</option>
+                                        <option value="">Toyota</option>
+                                        <option value="">Ford</option>
+                                        <option value="">Lamborghini</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3 mb-md-0 col-md-3">
+                                    <div class="form-control-wrap">
+                                        <input type="text" id="cf-3" placeholder="Pick up" class="form-control datepicker px-3">
+                                        <span class="icon icon-date_range"></span>
+
+                                    </div>
+                                </div>
+                                <div class="mb-3 mb-md-0 col-md-3">
+                                    <div class="form-control-wrap">
+                                        <input type="text" id="cf-4" placeholder="Drop off" class="form-control datepicker px-3">
+                                        <span class="icon icon-date_range"></span>
+                                    </div>
+                                </div>
+                                <div class="mb-3 mb-md-0 col-md-3">
+                                    <input type="submit" value="Search Now" class="btn btn-primary btn-block py-3">
+                                </div>
+                            </div>
+
+                        </form> *@
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    <div class="container">
+        <main role="main" class="pb-3">
+            @RenderBody()
+                @await RenderSectionAsync("Scripts", required: false)
+        </main>
+    </div>
+
+        <footer class="site-footer">
+            <div class="container">
+                <div class="row gy-4">
+
+                    <!-- Brand -->
+                    <div class="col-md-4 text-center text-md-start">
+                        <h5 class="footer-title">CarRentApp</h5>
+                        <p class="footer-text">
+                            A smart car auction platform where you can bid, win, and drive your dream car.
+                        </p>
+                    </div>
+
+                    <!-- Links -->
+                    <div class="col-md-4 text-center">
+                        <h6 class="footer-subtitle">Quick Links</h6>
+                        <ul class="footer-links">
+                            <li><a href="/">Home</a></li>
+                            <li><a class="nav-link" asp-controller="Main" asp-action="AboutUs">About Us</a></li>
+                            <li><a asp-controller="Main" asp-action="AddMessage" class="nav-link">Contact Us</a></li>
+                            <li>
+                                <a asp-area="Identity"
+                                   asp-page="/Account/Register">
+                                    Register
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Social -->
+                    <div class="col-md-4 text-center text-md-end">
+                        <h6 class="footer-subtitle">Follow Us</h6>
+                        <div class="footer-social">
+                            <a href="#"><i class="fab fa-facebook-f"></i></a>
+                            <a href="#"><i class="fab fa-x-twitter"></i></a>
+                            <a href="#"><i class="fab fa-instagram"></i></a>
+                        </div>
+                    </div>
+
+                </div>
+
+                <hr class="footer-divider">
+
+                <div class="text-center footer-bottom">
+                    © 2025 CarRentApp. All rights reserved.
+                </div>
+            </div>
+        </footer>
+
+
+   @*  <footer class="site-footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-3">
+                    <h2 class="footer-heading mb-4">About Us</h2>
+                    <p>Far far away, behind the word mountains, far from the countries Vokalia and Consonantia, there live the blind texts. </p>
+                    <ul class="list-unstyled social">
+                        <li><a href="#"><span class="icon-facebook"></span></a></li>
+                        <li><a href="#"><span class="icon-instagram"></span></a></li>
+                        <li><a href="#"><span class="icon-twitter"></span></a></li>
+                        <li><a href="#"><span class="icon-linkedin"></span></a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-8 ml-auto">
+                    <div class="row">
+                        <div class="col-lg-3">
+                            <h2 class="footer-heading mb-4">Quick Links</h2>
+                            <ul class="list-unstyled">
+                                <li><a href="#">About Us</a></li>
+                                <li><a href="#">Testimonials</a></li>
+                                <li><a href="#">Terms of Service</a></li>
+                                <li><a href="#">Privacy</a></li>
+                                <li><a href="#">Contact Us</a></li>
+                            </ul>
+                        </div>
+                        <div class="col-lg-3">
+                            <h2 class="footer-heading mb-4">Resources</h2>
+                            <ul class="list-unstyled">
+                                <li><a href="#">About Us</a></li>
+                                <li><a href="#">Testimonials</a></li>
+                                <li><a href="#">Terms of Service</a></li>
+                                <li><a href="#">Privacy</a></li>
+                                <li><a href="#">Contact Us</a></li>
+                            </ul>
+                        </div>
+                        <div class="col-lg-3">
+                            <h2 class="footer-heading mb-4">Support</h2>
+                            <ul class="list-unstyled">
+                                <li><a href="#">About Us</a></li>
+                                <li><a href="#">Testimonials</a></li>
+                                <li><a href="#">Terms of Service</a></li>
+                                <li><a href="#">Privacy</a></li>
+                                <li><a href="#">Contact Us</a></li>
+                            </ul>
+                        </div>
+                        <div class="col-lg-3">
+                            <h2 class="footer-heading mb-4">Company</h2>
+                            <ul class="list-unstyled">
+                                <li><a href="#">About Us</a></li>
+                                <li><a href="#">Testimonials</a></li>
+                                <li><a href="#">Terms of Service</a></li>
+                                <li><a href="#">Privacy</a></li>
+                                <li><a href="#">Contact Us</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row pt-5 mt-5 text-center">
+                <div class="col-md-12">
+                    <div class="border-top pt-5">
+                        <p>
+                            <!-- Link back to Colorlib can't be removed. Template is licensed under CC BY 3.0. -->
+                            Copyright &copy;<script>document.write(new Date().getFullYear());</script> All rights reserved | This template is made with <i class="icon-heart text-danger" aria-hidden="true"></i> by <a href="https://colorlib.com" target="_blank">Colorlib</a>
+                            <!-- Link back to Colorlib can't be removed. Template is licensed under CC BY 3.0. -->
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </footer> *@
+
+    <script src="~/js/jquery-3.3.1.min.js"></script>
+    <script src="~/js/popper.min.js"></script>
+    <script src="~/js/bootstrap.min.js"></script>
+    <script src="~/js/owl.carousel.min.js"></script>
+    <script src="~/js/jquery.sticky.js"></script>
+    <script src="~/js/jquery.waypoints.min.js"></script>
+    <script src="~/js/jquery.animateNumber.min.js"></script>
+    <script src="~/js/jquery.fancybox.min.js"></script>
+    <script src="~/js/jquery.easing.1.3.js"></script>
+    <script src="~/js/bootstrap-datepicker.min.js"></script>
+    <script src="~/js/aos.js"></script>
+
+    <script src="~/js/main.js"></script>
+
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+       
+</body>
+</html>

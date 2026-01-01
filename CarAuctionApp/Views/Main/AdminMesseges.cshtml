@@ -1,0 +1,67 @@
+﻿@model IEnumerable<CarAuctionApp.Models.Messages>
+
+@{
+    ViewData["Title"] = "AdminMesseges";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+<div class="container my-4">
+
+    <h2 class="mb-4">Admin Messages</h2>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">No messages found.</div>
+    }
+    else
+    {
+        <!-- Desktop Table -->
+        <div class="d-none d-md-block">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>PhoneNumber</th>
+                            <th>Message</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var msg in Model)
+                        {
+                            <tr>
+                                <td>@msg.Name</td>
+                                <td>@msg.Email</td>
+                                <td>@msg.PhoneNumber</td>
+                                <td>@msg.Message</td>
+                                <td>
+                                    <a asp-action="MessageDetails" asp-route-id="@msg.Id" class="btn btn-sm btn-info">View</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Mobile Cards -->
+        <div class="d-md-none">
+            @foreach (var msg in Model)
+            {
+                <div class="card mb-3 shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title">@msg.Id</h5>
+                        <p class="mb-1"><strong>Name:</strong> @msg.Name</p>
+                        <p class="mb-1"><strong>Email:</strong> @msg.Email</p>
+                        <p class="mb-1"><strong>Phone Number:</strong> @msg.PhoneNumber</p>
+                        <p class="mb-1"><strong>Message:</strong> @msg.Message</p>
+                        <a asp-action="Details" asp-route-id="@msg.Id" class="btn btn-info w-100">View</a>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

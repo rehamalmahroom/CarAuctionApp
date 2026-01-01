@@ -1,0 +1,89 @@
+﻿@model IEnumerable<CarAuctionApp.Models.Seller>
+@using CarAuctionApp
+@using CarAuctionApp.Models
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<ApplicationUser> SignInManager
+
+@{
+    ViewData["Title"] = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container my-4">
+
+    <h2 class="mb-4">Sellers</h2>
+
+    <p>
+        <a class="btn btn-primary" asp-action="Create">Create New</a>
+    </p>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            No sellers found.
+        </div>
+    }
+    else
+    {
+        <!-- ================= Desktop View ================= -->
+        <div class="d-none d-md-block">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Name</th>
+                            <th>Phone</th>
+                            <th>Email</th>
+                            <th>Address</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var seller in Model)
+                        {
+                            <tr>
+                                <td>@seller.Name</td>
+                                <td>@seller.Phone</td>
+                                <td>@seller.Email</td>
+                                <td>@seller.Address</td>
+                                <td>
+                                    <a asp-action="Edit" asp-route-id="@seller.SellerId" class="btn btn-sm btn-warning">Edit</a>
+                                    <a asp-action="Details" asp-route-id="@seller.SellerId" class="btn btn-sm btn-info">Details</a>
+                                    @if (User.Identity.IsAuthenticated && User.IsInRole("Admin"))
+                                    {
+                                        <a asp-action="Delete" asp-route-id="@seller.SellerId" class="btn btn-sm btn-danger">Delete</a>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ================= Mobile View ================= -->
+        <div class="d-md-none">
+            @foreach (var seller in Model)
+            {
+                <div class="card mb-3 shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title">@seller.Name</h5>
+
+                        <p class="mb-1"><strong>Phone:</strong> @seller.Phone</p>
+                        <p class="mb-1"><strong>Email:</strong> @seller.Email</p>
+                        <p class="mb-2"><strong>Address:</strong> @seller.Address</p>
+
+                        <div class="d-grid gap-2">
+                            <a asp-action="Edit" asp-route-id="@seller.SellerId" class="btn btn-warning btn-sm">Edit</a>
+                            <a asp-action="Details" asp-route-id="@seller.SellerId" class="btn btn-info btn-sm">Details</a>
+                            @if (User.Identity.IsAuthenticated && User.IsInRole("Admin"))
+                            {
+                                <a asp-action="Delete" asp-route-id="@seller.SellerId" class="btn btn-danger btn-sm">Delete</a>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

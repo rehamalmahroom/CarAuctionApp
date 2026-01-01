@@ -1,0 +1,234 @@
+﻿@model CarAuctionApp.ViewModels.ActiveAuctionViewModel
+@{
+    ViewData["Title"] = "Active Auctions";
+}
+
+<h2 class="mb-4">Active Car Auctions</h2>
+
+<!-- jQuery -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+
+
+
+    @if (Model.SelectedItems != null)
+    {
+
+    var highestBid = @Model.SelectedItems.Bids.Any() ? @Model.SelectedItems.Bids.Max(b => b.BidAmount) : @Model.SelectedItems.StartPrice;
+    var bidCount = @Model.SelectedItems.Bids.Count;
+
+        <div class="row">
+     
+           
+            <div class="col-md-4">
+                <div class="card shadow-sm mb-4">
+
+                <img src="@Model.SelectedItems.ImageUrl" class="card-img-top"
+                         style="height: 220px; object-fit: cover;" />
+
+                    <div class="card-body">
+
+                    <h5 class="card-title">@Model.SelectedItems.Title</h5>
+
+                        <p class="card-text">
+                        <strong>Start Price:</strong> @Model.SelectedItems.StartPrice<br />
+
+                            <strong>Highest Bid:</strong>
+                        @if (Model.SelectedItems.Bids.Any())
+                            {
+                                @highestBid
+                            }
+                            else
+                            {
+                                <span>No bids yet</span>
+                            }
+                            <br />
+
+                            <strong>Bids:</strong> @bidCount<br />
+
+                        <strong>Seller:</strong> @Model.SelectedItems.Seller.Name <br />
+
+                        <strong>Ends:</strong> @Model.SelectedItems.EndDate.ToString("dd/MM/yyyy HH:mm")
+                        </p>
+
+                        <!-- FIXED onclick parameters (must be inside quotes) -->
+                        <a href="javascript:void(0);"
+                       onclick="openBidModal('@Model.SelectedItems.ItemId', '@highestBid')"
+                           class="btn btn-success btn-sm">
+                            Place Bid
+                        </a>
+                    </div>
+                </div>
+            </div>
+        
+    </div>
+    }
+    else
+    {
+    <div class="row">
+        @foreach (var item in Model.ActiveItems)
+        {
+            var highestBid = item.Bids.Any() ? item.Bids.Max(b => b.BidAmount) : item.StartPrice;
+            var bidCount = item.Bids.Count;
+
+            <div class="col-md-4">
+                <div class="card shadow-sm mb-4">
+
+                    <img src="@item.ImageUrl" class="card-img-top"
+                         style="height: 220px; object-fit: cover;" />
+
+                    <div class="card-body">
+
+                        <h5 class="card-title">@item.Title</h5>
+
+                        <p class="card-text">
+                            <strong>Start Price:</strong> @item.StartPrice<br />
+
+                            <strong>Highest Bid:</strong>
+                            @if (item.Bids.Any())
+                            {
+                                @highestBid
+                            }
+                            else
+                            {
+                                <span>No bids yet</span>
+                            }
+                            <br />
+
+                            <strong>Bids:</strong> @bidCount<br />
+
+                            <strong>Seller:</strong> @item.Seller.Name <br />
+
+                            <strong>Ends:</strong> @item.EndDate.ToString("dd/MM/yyyy HH:mm")
+                        </p>
+
+                        <!-- FIXED onclick parameters (must be inside quotes) -->
+                        <a href="javascript:void(0);"
+                           onclick="openBidModal('@item.ItemId', '@highestBid')"
+                           class="btn btn-success btn-sm">
+                            View Auction
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+    }
+   
+
+
+
+<!-- =======================
+      BID POPUP MODAL
+======================= -->
+<div class="modal fade" id="bidModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title">Place a Bid</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+
+                <input type="hidden" id="ItemId" />
+
+                <div class="mb-3">
+                    <label>Last Highest Bid:</label>
+                    <span id="highestBidLabel" class="fw-bold text-primary">0</span>
+                </div>
+
+                <div class="mb-3">
+                    <label>Enter your bid</label>
+                    <input type="number" id="bidAmount" class="form-control" />
+                </div>
+
+               @*  <div class="mb-3">
+                    <label>Select Buyer</label>
+                    <select id="buyerId" class="form-control">
+                        @foreach (var b in ViewBag.Buyers)
+                        {
+                            <option value="@b.BuyerId">@b.Email</option>
+                        }
+                    </select>
+                </div> *@
+
+                <div class="alert alert-danger d-none" id="bidError"></div>
+
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" id="submitBid" class="btn btn-primary">Submit Bid</button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+
+
+<!-- =======================
+      JAVASCRIPT CODE
+======================= -->
+<script>
+
+    // Show popup modal and fill values
+    function openBidModal(itemId, highestBid) {
+
+        $("#ItemId").val(itemId);
+        $("#highestBidLabel").text(highestBid);
+        $("#bidAmount").val("");
+        $("#bidError").addClass("d-none");
+
+        var modal = new bootstrap.Modal(document.getElementById("bidModal"));
+        modal.show();
+    }
+
+
+    // AJAX submit
+    $(document).ready(function () {
+
+        $("#submitBid").click(function () {
+
+            let itemId = $("#ItemId").val();
+            let buyerId = $("#buyerId").val();  // FIXED ID NAME
+            let bidAmount = $("#bidAmount").val();
+            let lastPrice = $("#highestBidLabel").text();
+
+            if (Number(bidAmount) <= Number(lastPrice)) {
+                $("#bidError").removeClass("d-none").text("Bid must be higher than the last price");
+                return;
+            }
+
+            $.ajax({
+                url: '/Biddings/PlaceBidAjax',
+                type: 'POST',
+                data: {
+                    itemId: itemId,
+                    buyerId: buyerId,
+                    bidAmount: bidAmount
+                },
+                success: function (res) {
+                    if (res.success) {
+                        alert(res.message);
+                        location.reload();
+                    } else {
+                        $("#bidError").removeClass("d-none").text(res.message);
+                    }
+                },
+                error: function (xhr) {
+                    console.log(xhr.responseText);
+                    alert("Server error occurred!");
+                }
+            });
+
+        });
+
+    });
+
+</script>

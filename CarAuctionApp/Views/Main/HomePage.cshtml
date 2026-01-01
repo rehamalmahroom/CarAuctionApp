@@ -1,0 +1,391 @@
+﻿@model CarAuctionApp.ViewModels.HomeIndexViewModel
+
+@{
+    ViewData["Title"] = "HomePage";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+}
+
+
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+      integrity="sha512-p1B3M5jLCjK4QOJpK1M1I1UnH2NN6l0Y9dzmrFz7J2xVZjvOd2XW0Ezcl5ZTqDkJG7P7xG1vL6j2Q9G6U/6Zhg=="
+      crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+<!-- How It Works Section -->
+<section class="py-5 bg-white" id="how-it-works">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">How It Works</h2>
+            <p class="text-muted">Follow these simple steps to start bidding on your dream car</p>
+        </div>
+        <div class="row text-center">
+            <!-- Step 1 -->
+            <div class="col-md-4 mb-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <i class="fas fa-user-plus fa-3x text-primary"></i>
+                        </div>
+                        <h5 class="card-title fw-bold">Sign Up</h5>
+                        <p class="card-text">Create your account to join our car auction platform.</p>
+                    </div>
+                </div>
+            </div>
+            <!-- Step 2 -->
+            <div class="col-md-4 mb-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <i class="fas fa-car fa-3x text-success"></i>
+                        </div>
+                        <h5 class="card-title fw-bold">Browse Cars</h5>
+                        <p class="card-text">Explore all active car auctions and find your favorite vehicle.</p>
+                    </div>
+                </div>
+            </div>
+            <!-- Step 3 -->
+            <div class="col-md-4 mb-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <i class="fas fa-gavel fa-3x text-danger"></i>
+                        </div>
+                        <h5 class="card-title fw-bold">Place Bids</h5>
+                        <p class="card-text">Bid on cars and secure the deal when you win the auction.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Closed-Hot Items Section -->
+
+<section class="py-5 highlight-section">
+    <div class="container">
+        <div class="row g-4">
+
+            <!-- 🔥 HOT ITEM -->
+            @if (Model.HotItem != null)
+            {
+                <div class="col-md-6">
+                    <div class="highlight-card hot-card">
+                        <span class="corner-badge hot">HOT</span>
+
+                        <img src="@Model.HotItem.ImageUrl" alt="@Model.HotItem.Title">
+
+                        <div class="card-content">
+                            <h4>@Model.HotItem.Title</h4>
+
+                            <p class="small">
+                                Highest Bid:
+                                <strong>
+                                    $
+                                    @(Model.HotItem.Bids
+                                     .OrderByDescending(b => b.BidAmount)
+                                     .FirstOrDefault()?.BidAmount ?? 0)
+                            </strong>
+                        </p>
+
+                            <div class="countdown mb-2"
+                                 data-end="@Model.HotItem.EndDate.ToString("yyyy-MM-ddTHH:mm:ss")">
+                            </div>
+                        @if (User.IsInRole("Seller"))
+                            {
+                                <span class="text-muted">Sellers cannot place bids</span>
+                            }
+                            else
+                            {
+                                <a href="@Url.Action("CheckLoginAndRedirect", "Biddings", new { id = Model.HotItem.ItemId })"
+                                   class="btn btn-danger btn-sm">
+                                    Place Bid
+                                </a>
+                            }
+                        </div>
+                    </div>
+                </div>
+                        }
+
+            <!-- 🏁 LAST CLOSED -->
+            @if (Model.ClosedItems.Any())
+            {
+                var lastClosed = Model.ClosedItems
+                .OrderByDescending(i => i.EndDate)
+                .First();
+
+                <div class="col-md-6">
+                    <div class="highlight-card closed-card">
+                        <span class="corner-badge closed">CLOSED</span>
+
+                        <img src="@lastClosed.ImageUrl" alt="@lastClosed.Title">
+
+                        <div class="card-content">
+                            <h4>@lastClosed.Title</h4>
+
+                            <p class="small">
+                                Winning Bid:
+                                <strong>
+                                    $
+                                    @(lastClosed.Bids
+                                     .OrderByDescending(b => b.BidAmount)
+                                     .FirstOrDefault()?.BidAmount ?? 0)
+                            </strong>
+                        </p>
+
+                            <p class="text-muted small hiegh-price">
+                                Ended:
+                                @lastClosed.EndDate.ToString("dd MMM yyyy")
+                            </p>
+
+                            <a asp-controller="Items"
+                               asp-action="Details"
+                               asp-route-id="@lastClosed.ItemId"
+                               class="btn btn-success btn-sm">
+                                View Details
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                        }
+
+        </div>
+    </div>
+</section>
+
+
+<!-- Active Auctions Section -->
+<section class="py-5 bg-white" id="active-auctions">
+    <div class="container">
+
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">Active Auctions</h2>
+            <p class="text-muted">Bid now before the auction ends</p>
+        </div>
+
+        <div class="auction-slider-wrapper">
+
+            <button class="slider-btn left" onclick="slideLeft(this)">❮</button>
+
+            <div class="auction-slider">
+
+                @foreach (var item in Model.ActiveItems)
+                {
+                    <div class="auction-card">
+                        <div class="card auction-card-inner border-0 shadow-sm">
+
+                            <img src="@item.ImageUrl"
+                                 class="card-img-top auction-img"
+                                 alt="@item.Title">
+
+                            <div class="card-body d-flex flex-column">
+
+                                <h5 class="card-title fw-bold">
+                                    @item.Title
+                                </h5>
+
+                                <p class="card-text text-muted mb-1">
+                                    Current bid: $@item.StartPrice
+                                </p>
+
+                                <div class="card-text text-muted mb-1 hiegh-price">
+                                    <small>Highest Bid: $@item.Bids.OrderByDescending(b => b.BidAmount).FirstOrDefault()?.BidAmount </small>
+                                </div>
+
+                                <div class="countdown mb-2"
+                                     data-end="@item.EndDate.ToString("yyyy/MM/dd HH:mm:ss")">
+                                </div>
+                                @if (User.IsInRole("Seller"))
+                                {
+                                    <span class="text-muted">Sellers cannot place bids</span>
+                                }
+                                else
+                                {
+                                    <a href="@Url.Action("CheckLoginAndRedirect", "Biddings", new { id = item.ItemId })"
+                                       class="btn btn-success btn-sm mt-auto">
+                                        Place Bid
+                                    </a>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+
+            </div>
+
+            <button class="slider-btn right" onclick="slideRight(this)">❯</button>
+
+        </div>
+    </div>
+</section>
+
+
+<!-- Upcoming Auctions Section -->
+<section class="py-5 bg-light" id="upcoming-auctions">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">Upcoming Auctions</h2>
+            <p class="text-muted">Check out the upcoming car auctions and mark your favorites</p>
+        </div>
+        <div class="auction-slider-wrapper">
+            <button class="slider-btn left" onclick="slideLeft(this)">❮</button>
+
+            <div class="auction-slider">
+
+            @foreach (var item in Model.UpcomingItems)
+            {
+                    <div class="auction-card">
+                        <div class="card auction-card-inner border-0 shadow-sm">
+                            <img src="@item.ImageUrl" class="card-img-top auction-img" alt="@item.Title">
+
+                            <div class="card-body d-flex flex-column">
+                                <h5 class="card-title fw-bold">@item.Title</h5>
+                                <p class="card-text text-muted mb-1">
+                                    Auction starts: @item.StartDate.ToString("MMM dd, yyyy")
+                                </p>
+                                <p class="card-text mb-2">
+                                    Starting bid: $@item.StartPrice
+                                </p>
+
+                                <div class="countdown mb-2"
+                                     data-end="@item.StartDate.ToString("yyyy/MM/dd HH:mm:ss")">
+                                </div>
+
+                                <a href="@Url.Action("Details", "Items", new { id = item.ItemId })"
+                                   class="btn btn-primary btn-sm mt-auto">
+                                    View Details
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+            }
+        </div>
+            <button class="slider-btn right" onclick="slideRight(this)">❯</button>
+        </div>
+    </div>
+</section>
+
+
+<script>
+    function startCountdown() {
+        document.querySelectorAll('.countdown').forEach(el => {
+            const endDate = new Date(el.dataset.end);
+
+            function update() {
+                const now = new Date();
+                let diff = endDate - now;
+
+                if (diff <= 0) {
+                    el.innerHTML = "Auction Ended";
+                    return;
+                }
+
+                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                diff %= (1000 * 60 * 60 * 24);
+
+                const hours = Math.floor(diff / (1000 * 60 * 60));
+                diff %= (1000 * 60 * 60);
+
+                const minutes = Math.floor(diff / (1000 * 60));
+                const seconds = Math.floor((diff / 1000) % 60);
+
+                el.innerHTML = `⏱ ${days}d ${hours}h ${minutes}m ${seconds}s`;
+            }
+
+            update();
+            setInterval(update, 1000);
+        });
+    }
+
+        document.addEventListener("DOMContentLoaded", startCountdown);
+
+
+            function startCountup() {
+        document.querySelectorAll('.countdown').forEach(el => {
+            const endDate = new Date(el.dataset.end);
+
+            function update() {
+                const now = new Date();
+                let diff = endDate - now;
+
+                if (diff <= 0) {
+                    el.innerHTML = "Auction Started!";
+                    return;
+                }
+
+                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                diff %= (1000 * 60 * 60 * 24);
+
+                const hours = Math.floor(diff / (1000 * 60 * 60));
+                diff %= (1000 * 60 * 60);
+
+                const minutes = Math.floor(diff / (1000 * 60));
+                const seconds = Math.floor((diff / 1000) % 60);
+
+                el.innerHTML = `⏱ ${days}d ${hours}h ${minutes}m ${seconds}s`;
+            }
+
+            update(); // تحديث فوراً
+            setInterval(update, 1000); // تحديث كل ثانية
+        });
+    }
+
+    document.addEventListener("DOMContentLoaded", startCountup);
+
+    document.querySelectorAll('.auction-slider').forEach(slider => {
+
+        let autoSlideInterval;
+        const cardWidth = 360;
+
+        function startAutoSlide() {
+            autoSlideInterval = setInterval(() => {
+                if (slider.scrollLeft + slider.clientWidth >= slider.scrollWidth - 5) {
+                    slider.scrollTo({ left: 0, behavior: 'smooth' });
+                } else {
+                    slider.scrollBy({ left: cardWidth, behavior: 'smooth' });
+                }
+            }, 5000);
+        }
+
+        function stopAutoSlide() {
+            clearInterval(autoSlideInterval);
+        }
+
+        // start
+        startAutoSlide();
+
+        // stop when user interacts
+        slider.addEventListener('mouseenter', stopAutoSlide);
+        slider.addEventListener('mouseleave', startAutoSlide);
+        slider.addEventListener('touchstart', stopAutoSlide);
+        slider.addEventListener('touchend', startAutoSlide);
+    });
+
+    function slideLeft(btn) {
+        const slider = btn.parentElement.querySelector('.auction-slider');
+        slider.scrollBy({ left: -360, behavior: 'smooth' });
+    }
+
+    function slideRight(btn) {
+        const slider = btn.parentElement.querySelector('.auction-slider');
+        slider.scrollBy({ left: 360, behavior: 'smooth' });
+    }
+    
+    function updateSliderButtons() {
+        document.querySelectorAll('.auction-slider-wrapper').forEach(wrapper => {
+            const slider = wrapper.querySelector('.auction-slider');
+            const leftBtn = wrapper.querySelector('.slider-btn.left');
+            const rightBtn = wrapper.querySelector('.slider-btn.right');
+
+            if (slider.scrollWidth <= slider.clientWidth) {
+                leftBtn.style.display = 'none';
+                rightBtn.style.display = 'none';
+            }
+        });
+    }
+
+    window.addEventListener('load', updateSliderButtons);
+    window.addEventListener('resize', updateSliderButtons);
+</script>
+
